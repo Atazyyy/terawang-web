@@ -1,0 +1,169 @@
+@font-face {
+  font-family: 'Commissioner';
+  src: url('/huruf/commissioner.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Dua suasana: kertas dan lampu UV. Warna pos = warna pecahan rupiah. */
+:root, [data-suasana='kertas'] {
+  --latar: #fff;
+  --tinta: #1b1233;
+  --tinta-2: #5b5173;
+  --tepian: #ddd7e8;
+  --rel: #e4dfed;
+  --lembut: #f5f2fa;
+  --kaca: rgb(255 255 255 / 72%);
+  --barang: #1f56b5;
+  --orang: #d07412;
+  --jual: #1f7a4d;
+  --bank: #7a3fa0;
+  --tahan: #8c8a12;
+  --anda: #c91848;
+  --teks-anda: #c91848;
+  --fokus: #1f56b5;
+}
+[data-suasana='uv'] {
+  --latar: #150c2b;
+  --tinta: #f3eeff;
+  --tinta-2: #b9aedb;
+  --tepian: #43346c;
+  --rel: #3a2c60;
+  --lembut: #22173f;
+  --kaca: rgb(21 12 43 / 70%);
+  --barang: #4f83f5;
+  --orang: #d9801a;
+  --jual: #17a98a;
+  --bank: #a661f0;
+  --tahan: #a3a31a;
+  --anda: #ee3f86;
+  --teks-anda: #ff7fb0;
+  --fokus: #9db9ff;
+}
+
+:root {
+  --tepi: clamp(18px, 3.4vw, 56px);
+  --tinggi-kepala: 64px;
+  --lengkung: 12px;
+  --mulus: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding: calc(var(--tinggi-kepala) + 12px) 0 120px;
+}
+body {
+  margin: 0;
+  background: var(--latar);
+  color: var(--tinta);
+  font: 400 1.0625rem/1.55 'Commissioner', 'Segoe UI', system-ui, sans-serif;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.7s var(--mulus), color 0.7s var(--mulus);
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset, legend, table { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+canvas, svg, img { display: block; }
+h1, h2, h3 { font-weight: 600; font-variation-settings: 'FLAR' 100, 'VOLM' 100; text-wrap: balance; }
+h1, h2 { line-height: 1.02; letter-spacing: -0.022em; }
+p { text-wrap: pretty; }
+:focus-visible { outline: 3px solid var(--fokus); outline-offset: 3px; border-radius: 6px; }
+.hanya-pembaca { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.lompat { position: fixed; z-index: 60; top: 8px; left: 8px; padding: 12px 18px; background: var(--tinta); color: var(--latar); border-radius: 10px; transform: translateY(-200%); }
+.lompat:focus { transform: none; }
+
+/* ---------- Kepala ---------- */
+.kepala {
+  position: sticky; z-index: 40; top: 0;
+  display: flex; align-items: center; gap: 28px;
+  height: var(--tinggi-kepala);
+  padding: 0 var(--tepi);
+  background: var(--kaca);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  transition: background-color 0.7s var(--mulus);
+}
+.merek { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 1.375rem; font-weight: 650; letter-spacing: -0.02em; font-variation-settings: 'FLAR' 100, 'VOLM' 100; text-decoration: none; }
+.lambang { flex: none; color: var(--anda); }
+.lambang .belakang { opacity: 0; transition: opacity 0.6s; }
+.merek:hover .belakang, [data-suasana='uv'] .lambang .belakang { opacity: 1; }
+.kepala nav { display: none; gap: 4px; margin-left: auto; }
+.kepala nav a { padding: 11px 13px; font-size: 1rem; text-decoration: none; border-radius: 9px; color: var(--tinta-2); }
+.kepala nav a:hover { color: var(--tinta); background: var(--lembut); }
+.lampu { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: auto; padding: 0 8px 0 12px; border: 0; background: none; border-radius: 10px; font-size: 1rem; white-space: nowrap; }
+.lampu svg { flex: none; }
+.saklar { position: relative; width: 38px; height: 22px; border-radius: 99px; background: var(--tepian); transition: background-color 0.3s; }
+.saklar::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(27 18 51 / 35%); transition: transform 0.35s var(--mulus); }
+.lampu[aria-pressed='true'] .saklar { background: #a661f0; }
+.lampu[aria-pressed='true'] .saklar::after { transform: translateX(16px); }
+@media (max-width: 359px) { .lampu .kata { display: none; } }
+@media (min-width: 900px) {
+  .kepala nav { display: flex; }
+  .kepala .lampu { margin-left: 8px; }
+}
+
+/* ---------- Tombol & isian ---------- */
+.tombol {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 50px; padding: 0 20px;
+  border: 1.5px solid var(--tinta); border-radius: var(--lengkung);
+  background: none; font-weight: 550; text-decoration: none; white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s, transform 0.2s var(--mulus);
+}
+.tombol:hover { background: var(--lembut); }
+.tombol:active { transform: translateY(1px); }
+.tombol.utama { background: var(--tinta); color: var(--latar); }
+.tombol.utama:hover { background: color-mix(in srgb, var(--tinta) 86%, var(--anda)); }
+.tautan { min-height: 44px; padding: 0 8px; border: 0; background: none; font-weight: 550; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+
+.isian { display: inline-grid; align-items: center; min-width: 0; font-weight: 600; }
+.isian::after { content: attr(data-teks); visibility: hidden; white-space: pre; padding-right: 3px; }
+.isian::after, .isian input { grid-area: 1 / 1; }
+.isian input {
+  width: 100%; min-width: 0; height: 30px; padding: 0;
+  border: 0; border-bottom: 1.5px dashed color-mix(in srgb, currentColor 45%, transparent); border-radius: 0;
+  background: none; font-weight: inherit;
+}
+.isian input:hover { border-bottom-color: currentColor; }
+.isian input:focus { outline: 0; border-bottom: 2px solid var(--warna, var(--tinta)); }
+
+/* Penggeser bergerigi, seperti kode raba di tepi uang kertas. */
+.geser {
+  --warna-isi: var(--warna, var(--tinta));
+  --jempol: 18px;
+  -webkit-appearance: none; appearance: none;
+  display: block; width: 100%; height: 32px; margin: 0;
+  background:
+    linear-gradient(90deg, transparent calc(var(--jempol) / 2 + var(--a) * (100% - var(--jempol))), var(--warna-isi) 0 calc(var(--jempol) / 2 + var(--b) * (100% - var(--jempol))), transparent 0) center / 100% 4px no-repeat,
+    linear-gradient(var(--rel) 0 0) center / calc(100% - 8px) 2px no-repeat;
+  cursor: grab;
+}
+.geser:active { cursor: grabbing; }
+.geser::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: var(--jempol); height: var(--jempol); border-radius: 50%;
+  border: 2.5px solid var(--warna-isi); background: var(--latar);
+  transition: scale 0.2s var(--mulus), background-color 0.2s;
+}
+.geser::-moz-range-thumb { width: var(--jempol); height: var(--jempol); border-radius: 50%; border: 2.5px solid var(--warna-isi); background: var(--latar); }
+.geser:hover::-webkit-slider-thumb, .geser:active::-webkit-slider-thumb { background: var(--warna-isi); scale: 1.12; }
+.geser:focus-visible { outline-offset: 0; }
+/* Di layar sentuh hanya tombolnya yang bereaksi, supaya angka tidak berubah saat halaman digulir. */
+@media (pointer: coarse) {
+  .geser { --jempol: 26px; height: 44px; pointer-events: none; }
+  .geser::-webkit-slider-thumb { pointer-events: auto; border-width: 3px; }
+  .geser::-moz-range-thumb { pointer-events: auto; border-width: 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
