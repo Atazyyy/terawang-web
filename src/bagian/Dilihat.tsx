@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import Kanvas from '../aliran/Kanvas.tsx'
 import { susunPenuh, type IdCabang } from '../aliran/susun.ts'
-import { cabangDi, hitungTata, type OpsiTata } from '../aliran/tata.ts'
+import { cabangDi, hitungTata, jarakMuat, type MasukanCabang, type OpsiTata } from '../aliran/tata.ts'
 import { JENIS, POS, posDari, type IdPos, type Pos } from '../hitung/angka.ts'
 import { sisa } from '../hitung/hitung.ts'
 import { persen, rupiah, rupiahPenuh, rupiahSingkat } from '../hitung/rupiah.ts'
@@ -16,15 +16,26 @@ import { useUkuran } from '../lib/ukuran.ts'
 const LEBAR_DATAR = 1240
 const jepit = (a: number, x: number, b: number) => Math.min(b, Math.max(a, x))
 
+/** Pada jarak √2 piksel layar, garis miring 45° beradu dengan kisi piksel dan timbul pola silang. Jarak itu dihindari. */
+function hindariSilang(jarak: number) {
+  const dpr = Math.min(devicePixelRatio || 1, 2)
+  return Math.abs(jarak * dpr - Math.SQRT2) < 0.1 ? (Math.SQRT2 - 0.1) / dpr : jarak
+}
+
 /** Ukuran gambar menyesuaikan ruang: mendatar di layar lebar, tegak di HP. */
-function opsiTata({ lebar, layar, jendela }: { lebar: number; layar: number; jendela: number }, n: number): OpsiTata {
+function opsiTata({ lebar, layar, jendela }: { lebar: number; layar: number; jendela: number }, cabang: MasukanCabang[], n: number): OpsiTata {
   if (jendela >= LEBAR_DATAR) {
     const rapat = lebar < 1400
-    const jarak = jepit(1.1, jepit(180, layar - 548, 350) / Math.max(1, n), 2.5)
-    return { tegak: false, panjang: lebar, padAwal: rapat ? 158 : 200, padAkhir: rapat ? 80 : 132, lebarMin: 116, sela: rapat ? 8 : 14, v0: 34, vAkhir: 34 + n * jarak + 54, rMin: 18, jarak }
+    const pendek = layar < 700
+    const [padAwal, padAkhir, sela] = rapat ? [158, 80, 8] : [200, 132, 8]
+    const v0 = pendek ? 28 : 34
+    // Setinggi sisa layar setelah judul, label, dan tombol, tetapi tidak sampai menghimpit label kolom lain.
+    const penuh = jepit(0.9, jepit(140, layar - (pendek ? 468 : 484), 350) / Math.max(1, n), 2.5)
+    const jarak = hindariSilang(jarakMuat(cabang, lebar - padAwal - padAkhir - POS.length * sela, rapat ? 78 : 84, penuh, 0.9))
+    return { tegak: false, panjang: lebar, padAwal, padAkhir, lebarMin: 116, sela, v0, vAkhir: v0 + n * jarak + 44, rMin: 18, jarak }
   }
   const batang = lebar < 560 ? lebar * 0.4 : jepit(200, lebar * 0.36, 330)
-  const jarak = jepit(0.55, batang / Math.max(1, n), 1.7)
+  const jarak = hindariSilang(jepit(0.55, batang / Math.max(1, n), 1.7))
   return { tegak: true, panjang: 0, padAwal: 96, padAkhir: 104, lebarMin: 86, sela: 10, v0: 18, vAkhir: 18 + n * jarak + 24, rMin: 12, jarak }
 }
 
@@ -40,7 +51,7 @@ export default function Dilihat({ onImpor }: { onImpor: () => void }) {
   const susunan = useMemo(() => susunPenuh(angka, satu), [angka, satu])
   const tata = useMemo(() => {
     if (!ukuran) return null
-    return hitungTata(susunan.cabang, opsiTata(ukuran, susunan.total))
+    return hitungTata(susunan.cabang, opsiTata(ukuran, susunan.cabang, susunan.total))
   }, [susunan, ukuran])
   const warna = useMemo(() => susunan.cabang.map((c) => WARNA[suasana][kelompokDari(c.id)]), [susunan, suasana])
 

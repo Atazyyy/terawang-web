@@ -43,7 +43,7 @@ const uji = {
   async lebar() {
     await Promise.all([320, 360, 390, 768, 1024, 1239, 1240, 1366, 1440, 1920].map(async (w) => {
       const hp = w < 800
-      const p = await buka(`lebar ${w}`, { viewport: { width: w, height: hp ? 760 : 800 }, isMobile: hp, hasTouch: hp })
+      const p = await buka(`lebar ${w}`, { viewport: { width: w, height: hp ? 760 : 900 }, isMobile: hp, hasTouch: hp })
       for (const usaha of ['Kedai kopi', 'Konveksi', 'Grosir', 'Toko online']) {
         await p.getByRole('radio', { name: usaha }).check({ force: true })
         await tunggu(120)
@@ -57,11 +57,27 @@ const uji = {
           const tindih = a.top === z.top && a.right > z.left - 8
           const kolom = [...document.querySelectorAll('.dilihat .kolom')].map((e) => [...e.querySelectorAll('label, .isian')].reduce((m, x) => { const r = document.createRange(); r.selectNodeContents(x.tagName === 'LABEL' ? x : x.querySelector('input')); const k = (x.tagName === 'LABEL' ? r : x).getBoundingClientRect(); return { l: Math.min(m.l, k.left), r: Math.max(m.r, k.right), t: e.getBoundingClientRect().top } }, { l: 1e9, r: -1e9, t: 0 }))
           const rapat = kolom.some((k, i) => kolom[i + 1] && kolom[i + 1].t === k.t && k.r > kolom[i + 1].l)
-          return { lebih, biang, potong, tindih, rapat }
+          const pilihan = document.querySelector('.contoh-usaha')
+          return { lebih, biang, potong, tindih, rapat, gulir: pilihan.scrollWidth - pilihan.clientWidth }
         })
         cek(`${w}px ${usaha}: tidak melebar`, h.lebih <= 0, `${h.lebih}px ${h.biang}`)
+        if (w >= 1240) cek(`${w}px ${usaha}: pilihan contoh terlihat semua`, h.gulir <= 0, `tersembunyi ${h.gulir}px`)
         cek(`${w}px ${usaha}: tidak ada teks terpotong`, !h.potong.length, h.potong.slice(0, 4).join(' | '))
         cek(`${w}px ${usaha}: judul dan kolom tidak bertumpuk`, !h.tindih && !h.rapat, JSON.stringify(h))
+      }
+      await p.context().close()
+    }))
+  },
+
+  async tinggi() {
+    // Ukuran isi jendela yang umum di laptop: tombol utama harus terlihat tanpa menggulir.
+    await Promise.all([[1366, 625], [1366, 657], [1280, 640], [1440, 780], [1536, 730], [1920, 940]].map(async ([w, h]) => {
+      const p = await buka(`tinggi ${w}x${h}`, { viewport: { width: w, height: h } })
+      for (const usaha of ['Kedai kopi', 'Grosir', 'Kontraktor']) {
+        await p.getByRole('radio', { name: usaha }).check({ force: true })
+        await tunggu(120)
+        const bawah = await p.getByRole('button', { name: 'Isi angka saya' }).evaluate((e) => e.getBoundingClientRect().bottom + scrollY)
+        cek(`${w}×${h} ${usaha}: tombol utama terlihat`, bawah <= h, `berakhir di ${Math.round(bawah)}`)
       }
       await p.context().close()
     }))

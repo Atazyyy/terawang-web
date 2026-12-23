@@ -24,7 +24,7 @@
 .tegak .muara span { font-size: 0.9375rem; line-height: 1.35; color: var(--tinta-2); }
 
 /* Datar: layar lebar */
-.datar .kolom-kolom { position: relative; height: 128px; }
+.datar .kolom-kolom { position: relative; height: 112px; }
 .datar .kolom { position: absolute; top: 0; padding-top: 10px; }
 .datar .kolom label { min-height: 2.400em; display: flex; align-items: flex-start; }
 .datar .isian:focus-within { position: relative; z-index: 3; background: var(--latar); box-shadow: 6px 0 0 6px var(--latar); }
@@ -68,15 +68,26 @@
   .tombol-tombol .tombol { padding: 0 20px; }
   .lega { display: inline; }
 }
-@media (min-width: 1240px) and (max-width: 1399px) { .datar .kolom label { font-size: 0.875rem; } }
+@media (min-width: 1240px) and (max-width: 1399px) { .datar .kolom label, .datar .sumber label { font-size: 0.875rem; } }
 @media (min-width: 1240px) {
-  .judul-utama { display: flex; justify-content: space-between; gap: 40px; font-size: min(5.4vw, calc((100vw - 2 * var(--tepi) - 40px) / var(--huruf) / 0.53), 84px); }
+  /* Tingginya diatur supaya tombol tetap terlihat di laptop 1366×768. */
+  .judul-utama { display: flex; justify-content: space-between; gap: 40px; font-size: min(5.4vw, 10vh, calc((100vw - 2 * var(--tepi) - 40px) / var(--huruf) / 0.53), 84px); }
   .pengantar { max-width: none; margin-top: 10px; }
   .panggung { order: 0; }
   .aliran { margin-top: 0; }
-  .aliran.belum { min-height: clamp(396px, 100vh - 332px, 566px); }
+  .aliran.belum { min-height: clamp(340px, 100vh - 294px, 540px); }
   .keterangan { min-height: 1.500em; margin-top: 4px; padding: 0 var(--tepi); line-height: 1.5; }
-  .tindakan { grid-template-columns: auto 1fr; align-items: center; gap: 36px; padding-top: 18px; }
+  .tindakan { grid-template-columns: auto 1fr; align-items: center; gap: 36px; padding-top: 12px; }
   .contoh-usaha { margin: 0; padding: 0; justify-content: flex-end; }
   .milik { text-align: right; }
+}
+@media (min-width: 1240px) and (max-width: 1399px) {
+  .tindakan { gap: 20px; }
+  .contoh-usaha { gap: 6px; }
+  .contoh-usaha span { padding: 0 11px; font-size: 1rem; }
+  .contoh-usaha legend { margin-right: 4px; font-size: 0.9375rem; }
+}
+@media (min-width: 1240px) and (max-height: 699px) {
+  .dilihat { padding-top: 6px; }
+  .pengantar { margin-top: 4px; }
 }

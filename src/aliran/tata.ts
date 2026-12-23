@@ -57,6 +57,14 @@ export interface Tata extends OpsiTata {
   n: number
 }
 
+/** Jarak garis terbesar (mode datar) yang masih menyisakan `perlu` px untuk label setiap kolom. */
+export function jarakMuat(cabang: MasukanCabang[], ruang: number, perlu: number, jarak: number, terkecil: number): number {
+  const jatuh = cabang.filter((c) => !c.terus)
+  const isi = (j: number) => jatuh.reduce((t, c) => t + Math.max((c.n + (c.tambal ?? 0)) * j, perlu), 0)
+  while (jarak > terkecil && isi(jarak) > ruang) jarak -= 0.02
+  return Math.max(jarak, terkecil)
+}
+
 /** Letak yang dipakai garis "terus": belokannya jauh di luar layar. */
 const JAUH = 900
 

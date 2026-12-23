@@ -77,11 +77,20 @@ function bacaSimpanan(): Partial<Keadaan> | null {
   }
 }
 
+/** Membuka angka dari tautan, kalau alamatnya memuatnya. */
+function bukaKiriman() {
+  const isi = bersihkan(bukaTautan(location.hash))
+  if (isi) atur({ ...isi, dariTautan: true, coba: COBA_AWAL })
+  return !!isi
+}
+
 /** Dipanggil sekali setelah halaman hidup di peramban. */
 export function hidupkan() {
-  const dariTautan = bersihkan(bukaTautan(location.hash))
-  if (dariTautan) atur({ ...dariTautan, dariTautan: true, hariIni: new Date() })
-  else atur({ ...bacaSimpanan(), hariIni: new Date() })
+  atur({ hariIni: new Date() })
+  if (!bukaKiriman()) atur({ ...bacaSimpanan() })
+  // Tautan yang ditempel di tab yang sudah terbuka hanya mengubah bagian setelah #, tanpa memuat ulang.
+  addEventListener('hashchange', bukaKiriman)
+  return () => removeEventListener('hashchange', bukaKiriman)
 }
 
 export const adaIsian = (k: Pick<Keadaan, 'diisi'>) => Object.keys(k.diisi).length > 0

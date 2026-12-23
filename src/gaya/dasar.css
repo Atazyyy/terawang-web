@@ -50,11 +50,13 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+/* Ruang untuk bilah hasil yang menempel di bawah layar HP. */
+@media (max-width: 1239px) { html { scroll-padding-bottom: 120px; } }
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
-  scroll-padding: calc(var(--tinggi-kepala) + 12px) 0 120px;
+  scroll-padding-top: calc(var(--tinggi-kepala) + 12px);
 }
 body {
   margin: 0;
@@ -165,5 +167,5 @@ p { text-wrap: pretty; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }

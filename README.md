@@ -24,7 +24,7 @@ npm run dev      # http://localhost:5327
 npm test         # tes hitungan, pembaca mutasi, dan penyimpanan
 npm run build    # hasil di dist/, sudah berupa HTML statis
 npm run cek      # uji hasil build di Chrome: 10 lebar layar, alur, cetak, aksesibilitas, kecepatan
-npm run gambar   # buat ulang ikon, og.png, dan gambar di docs/ (server dev harus jalan)
+npm run gambar   # buat ulang ikon, og.jpg, dan gambar di docs/ (server dev harus jalan)
 ```
 
 **Stack:** React 19, TypeScript, Vite 8, WebGL2 tanpa pustaka 3D, CSS biasa. Satu-satunya pustaka tambahan adalah SheetJS untuk membaca Excel, dan baru dimuat saat dialog mutasi dibuka.

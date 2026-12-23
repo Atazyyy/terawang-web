@@ -6,6 +6,7 @@ import { buatTautan, bukaTautan } from './bagikan.ts'
 const KUNCI = 'terawang-v1'
 let simpanan: Map<string, string>
 let alamat: { hash: string; pathname: string }
+let saatHash: () => void
 
 /** Memuat ulang modul = membuka halaman baru di peramban yang sama. */
 async function buka(hash = '') {
@@ -22,6 +23,8 @@ beforeEach(() => {
   alamat = { hash: '', pathname: '/' }
   vi.stubGlobal('localStorage', { getItem: (k: string) => simpanan.get(k) ?? null, setItem: (k: string, v: string) => simpanan.set(k, v), removeItem: (k: string) => simpanan.delete(k) })
   vi.stubGlobal('location', alamat)
+  vi.stubGlobal('addEventListener', (_: string, f: () => void) => { saatHash = f })
+  vi.stubGlobal('removeEventListener', () => {})
   vi.stubGlobal('history', { replaceState: () => { alamat.hash = '' } })
 })
 
@@ -72,6 +75,17 @@ describe('tautan kiriman tidak pernah menimpa angka penerima', () => {
     t.aksi.kembaliKeMilikSendiri()
     expect(t.baca()).toMatchObject({ dariTautan: false, nama: '' })
     expect(t.baca().angka.omzet).toBe(200e6)
+  })
+  it('terbuka juga di tab yang sudah menampilkan Terawang, dan tautan bagian halaman diabaikan', async () => {
+    const t = await buka()
+    t.aksi.isi('omzet', 200e6)
+    alamat.hash = '#diraba'
+    saatHash()
+    expect(t.baca()).toMatchObject({ dariTautan: false, angka: { omzet: 200e6 } })
+    alamat.hash = kiriman()
+    saatHash()
+    expect(t.baca()).toMatchObject({ dariTautan: true, angka: { omzet: 180e6 } })
+    expect(tersimpan().angka.omzet).toBe(200e6)
   })
   it('baru tersimpan kalau penerima memintanya', async () => {
     const t = await buka(kiriman())
